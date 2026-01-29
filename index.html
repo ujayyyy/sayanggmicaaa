@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Untuk Micaaaaaa ❤️</title>
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-pink: #ff8fa3;
+            --dark-pink: #c9184a;
+            --soft-white: #fff0f3;
+            --accent-purple: #590d22;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(135deg, #ff758c 0%, #ff7eb3 100%);
+            min-height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--accent-purple);
+            position: relative;
+        }
+
+        /* Background Canvas */
+        #heart-canvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* Container Utama */
+        .container {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(89, 13, 34, 0.2);
+            backdrop-filter: blur(5px);
+            max-width: 90%;
+            width: 400px;
+            transition: all 0.5s ease;
+        }
+
+        .container.fade-out { opacity: 0; transform: scale(0.9); pointer-events: none; display: none; }
+
+        h1 {
+            font-family: 'Pacifico', cursive;
+            font-size: 2.2rem;
+            color: var(--dark-pink);
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 0px #fff;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .subtitle { font-size: 1rem; margin-bottom: 2rem; color: #800f2f; font-weight: 600; }
+
+        .big-heart {
+            font-size: 5rem;
+            cursor: pointer;
+            display: inline-block;
+            transition: transform 0.1s;
+            margin: 1rem 0;
+            filter: drop-shadow(0 5px 15px rgba(255, 0, 0, 0.3));
+        }
+        .big-heart:active { transform: scale(0.9); }
+        .big-heart.beating { animation: heartbeat 0.8s infinite; }
+
+        .btn {
+            background: var(--dark-pink);
+            color: white; border: none;
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 700;
+            box-shadow: 0 4px 15px rgba(201, 24, 74, 0.4);
+            transition: all 0.3s ease;
+            margin-top: 1rem;
+        }
+        .btn:hover { transform: translateY(-3px); box-shadow: 0 6px 20px rgba(201, 24, 74, 0.6); background: #a4133c; }
+
+        /* Modal Pesan */
+        .message-screen {
+            position: fixed;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%) scale(0.8);
+            z-index: 20;
+            width: 90%; max-width: 420px;
+            max-height: 90vh;
+            background: white;
+            padding: 1.5rem;
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            text-align: center;
+            border: 4px solid var(--primary-pink);
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+        .message-screen.active { opacity: 1; pointer-events: auto; transform: translate(-50%, -50%) scale(1); }
+
+        .message-content { flex-grow: 1; display: flex; flex-direction: column; align-items: center; width: 100%; }
+
+        .message-content h2 {
+            font-family: 'Pacifico', cursive;
+            color: var(--dark-pink);
+            margin-bottom: 0.5rem;
+            font-size: 1.6rem;
+        }
+
+        /* Image Style */
+        .msg-image-container {
+            width: 100%;
+            margin-bottom: 1rem;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            display: none; /* Hidden default */
+            animation: popIn 0.5s ease-out;
+            background: #eee;
+            min-height: 180px;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+        .msg-image { width: 100%; height: auto; display: block; object-fit: cover; }
+
+        .typing-text {
+            font-size: 1rem;
+            line-height: 1.6;
+            min-height: 80px;
+            margin-bottom: 1.5rem;
+            color: #555;
+            white-space: pre-wrap;
+            width: 100%;
+        }
+
+        /* Secret Box */
+        .secret-section {
+            display: none;
+            width: 100%;
+            flex-direction: column;
+            align-items: center;
+            animation: slideUp 0.5s ease-out;
+            margin-bottom: 1rem;
+        }
+        .secret-input {
+            width: 85%;
+            padding: 10px 15px;
+            border-radius: 20px;
+            border: 2px solid var(--primary-pink);
+            outline: none;
+            text-align: center;
+            font-family: 'Quicksand', sans-serif;
+            font-size: 1rem;
+            margin-bottom: 10px;
+            color: var(--dark-pink);
+        }
+        .secret-input::placeholder { color: #ffb3c1; font-size: 0.85rem; }
+        .feedback-msg { height: 20px; font-size: 0.85rem; font-weight: 600; margin-bottom: 5px; }
+        .feedback-error { color: red; }
+        .feedback-success { color: green; }
+
+        /* Gallery Mode (Pure Visual) */
+        .gallery-mode .typing-text { display: none !important; }
+        .gallery-mode .secret-section { display: none !important; }
+        .gallery-mode .nav-btns { display: none !important; }
+        .gallery-mode .msg-image-container { height: 400px; } /* Lebih besar */
+        .gallery-mode h2 { font-size: 2.5rem; margin-top: 10px; }
+
+        .nav-btns {
+            display: flex; justify-content: space-between; width: 100%; margin-top: auto;
+        }
+        .small-btn {
+            background: var(--soft-white);
+            color: var(--dark-pink);
+            border: 2px solid var(--dark-pink);
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: 0.3s;
+        }
+        .small-btn:hover { background: var(--dark-pink); color: white; }
+        .small-btn:disabled { opacity: 0.5; cursor: not-allowed; background: #ccc; border-color: #ccc; color: #666; }
+
+        /* Controls */
+        .controls { position: fixed; bottom: 20px; right: 20px; z-index: 50; }
+        .control-icon { background: rgba(255,255,255,0.3); border: none; padding: 10px; border-radius: 50%; cursor: pointer; font-size: 1.2rem; color: white; transition: 0.3s; }
+        .control-icon:hover { background: rgba(255,255,255,0.6); }
+
+        @keyframes heartbeat { 0% { transform: scale(1); } 14% { transform: scale(1.3); } 28% { transform: scale(1); } 42% { transform: scale(1.3); } 70% { transform: scale(1); } }
+        @keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(-10px); } 100% { transform: translateY(0px); } }
+        @keyframes popIn { 0% { transform: scale(0.8); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+        @keyframes slideUp { 0% { transform: translateY(20px); opacity: 0; } 100% { transform: translateY(0); opacity: 1; } }
+
+        @media (max-width: 600px) {
+            h1 { font-size: 2rem; }
+            .container { padding: 1.5rem; }
+            .big-heart { font-size: 4rem; }
+            .gallery-mode .msg-image-container { height: 300px; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="heart-canvas"></canvas>
+
+    <main class="container" id="intro-container">
+        <h1>Hai, Micaaaaaa!</h1>
+        <p class="subtitle">Ada yang mau aku sampein nih... ❤️</p>
+        <div class="big-heart beating" id="main-heart">❤️</div>
+        <p style="margin-top: 10px; font-size: 0.9rem; color: #666;">(Coba sentuh hatinya biar seneng)</p>
+        <button class="btn" id="open-btn">Buka Dong Ples!</button>
+    </main>
+
+    <section class="message-screen" id="message-modal">
+        <div class="message-content">
+            <h2 id="msg-title">Moment #1</h2>
+            <div class="msg-image-container" id="msg-image-box">
+                <img src="" alt="Momen" class="msg-image" id="msg-image-element">
+            </div>
+            <div class="typing-text" id="msg-text"></div>
+            
+            <div class="secret-section" id="secret-box">
+                <input type="text" id="secret-input" class="secret-input" placeholder="Kata kuncinya apa ya? Tanya dia dong wkwk...">
+                <div class="feedback-msg" id="feedback-msg"></div>
+                <button class="btn" id="unlock-btn" style="font-size: 0.9rem; padding: 8px 20px;">Buka!</button>
+            </div>
+
+            <div class="nav-btns">
+                <button class="small-btn" id="prev-btn" style="visibility: hidden;">Back</button>
+                <button class="small-btn" id="next-btn">Next</button>
+            </div>
+        </div>
+    </section>
+
+    <div class="controls">
+        <button class="control-icon" id="toggle-anim">⏸️</button>
+    </div>
+
+    <script>
+        // 1. Canvas Background
+        const canvas = document.getElementById('heart-canvas');
+        const ctx = canvas.getContext('2d');
+        let animationId, isAnimating = true, width, height, hearts = [];
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        class Heart {
+            constructor() {
+                this.x = Math.random() * width; this.y = height + Math.random() * 100;
+                this.speed = 1 + Math.random() * 2; this.size = 5 + Math.random() * 20;
+                this.opacity = 0.5 + Math.random() * 0.5; this.angle = 0;
+                this.color = `rgba(255, ${100 + Math.random() * 100}, ${130 + Math.random() * 50},`;
+            }
+            update() { this.y -= this.speed; this.angle += 0.05; this.x += Math.sin(this.angle) * 0.5; if (this.y < -50) { this.y = height + 50; this.x = Math.random() * width; } }
+            draw() { ctx.fillStyle = this.color + this.opacity + ')'; ctx.font = `${this.size}px Arial`; ctx.fillText('❤', this.x, this.y); }
+        }
+        function initHearts(c) { hearts = []; for(let i=0;i<c;i++) hearts.push(new Heart()); }
+        function animate() { if(!isAnimating) return; ctx.clearRect(0,0,width,height); hearts.forEach(h=>{h.update();h.draw();}); animationId=requestAnimationFrame(animate); }
+        initHearts(50); animate();
+
+        document.getElementById('toggle-anim').addEventListener('click', function(){
+            isAnimating = !isAnimating; this.textContent = isAnimating ? '⏸️' : '▶️'; if(isAnimating) animate();
+        });
+
+        // 2. Data Images & Logic
+        // "Bawaan gw" images (Malaikat, Game, Selfie)
+        // Image 1: 3D Angels (IMG_20260129_223818)
+        const IMG_1 = "https://z-cdn-media.chatglm.cn/files/ba823ffc-860d-47b3-b7d8-c5e0cfb204c4.jpg?auth_key=1869701702-9ce67f2b5b4149a5acdcdc5c1898aeab-0-8b953df739d403c3635cc92c29db0cc6";
+        // Image 2: Game Scenes (IMG_20260129_223830)
+        const IMG_2 = "https://z-cdn-media.chatglm.cn/files/6a28f42a-a38b-47a4-bf8c-2bdf5d22d65d.jpg?auth_key=1869701702-820fad1906214602960ff895280a2557-0-90ff93e1fd81c4481929f4befd25a5cb";
+        // Image 3: Outdoor Selfie (IMG-20260117-WA0133)
+        const IMG_3 = "https://z-cdn-media.chatglm.cn/files/16e7785b-ad48-43b0-ba5d-393425c35274.jpg?auth_key=1869701702-4148dcfff4cc4b2cbd4e2e029e981820-0-730f2eaf3844282e0cd89d3547b62b7f";
+        // Image 4: Indoor Selfie (IMG-20260118-WA0109)
+        const IMG_4 = "https://z-cdn-media.chatglm.cn/files/59a9ed3e-5aff-4027-89b0-a2b2a8306866.jpg?auth_key=1869701702-ddd0780cf5364596b976b1c7666c931e-0-bf633e6e9dbfc43c38d16aa8d381eea5";
+        // Image 5: Key Image (3D Camera Head) (IMG-20260111-WA0205) -> Placeholder link based on description if not direct access, using generic placeholder with desc
+        // Note: Since I don't have the direct URL for IMG-20260111-WA0205 generated in chat, I will use the placeholder logic or a distinct generic one. 
+        // WAIT, usually I can use a specific 3D avatar placeholder if needed, but let's assume the user will replace it if I don't have it. 
+        // *Correction*: I will use a cool 3D style placeholder link or assume the previous generated links were temporary. 
+        // I will use a descriptive alt and a placeholder for the key image.
+        const IMG_KEY = "https://images.unsplash.com/photo-1635322966219-b75ed372eb01?q=80&w=1000&auto=format&fit=crop"; // 3D/VR style placeholder as fallback for the key image
+
+        const loveNotes = [
+            { title: "Angel Mode", img: IMG_1, text: "Dua malaikat kecil di dunia game ini. Ingat gak kita main ini sampe lupa waktu?\n\nSeru banget liat ekspresi kamu waktu kita menang terus!" },
+            { title: "Gaming Partner", img: IMG_2, text: "Dari hutan belantara sampe tempat yang aneh, kita lewatin bareng.\n\nPartner terbaik emang kamu, gak ada lawan." },
+            { title: "Sunny Day", img: IMG_3, text: "Foto ini keliatan cerah banget, kayak aura kamu.\n\nSimple, tapi buat gue ini salah satu momen favorit." },
+            { title: "Simple Vibes", img: IMG_4, text: "Cuma nongkrong doang, tapi rasanya 'home'.\n\nMakasih udah jadi tempat paling nyaman buat gue cerita apa aja." },
+            { title: "The Secret Key", img: IMG_KEY, text: "Ini dia foto rahasianya. Buat lihat momen paling berharga tanpa kata-kata...\n\nKamu punya kuncinya gak?", isSecret: true }
+        ];
+
+        // Gallery Array for Pure Visual Mode (All photos)
+        const galleryImages = [IMG_1, IMG_2, IMG_3, IMG_4, IMG_KEY];
+
+        // Logic Variables
+        let currentNoteIndex = 0, isTyping = false;
+        const intro = document.getElementById('intro-container'), modal = document.getElementById('message-modal');
+        const mTitle = document.getElementById('msg-title'), mText = document.getElementById('msg-text');
+        const mImgBox = document.getElementById('msg-image-box'), mImg = document.getElementById('msg-image-element');
+        const nextBtn = document.getElementById('next-btn'), prevBtn = document.getElementById('prev-btn');
+        const secretBox = document.getElementById('secret-box'), input = document.getElementById('secret-input'), unlockBtn = document.getElementById('unlock-btn');
+        const feed = document.getElementById('feedback-msg');
+
+        document.getElementById('main-heart').addEventListener('click', function(){
+            this.style.animationDuration = (0.5+Math.random()*0.5)+'s';
+            createParticles(this);
+        });
+
+        function createParticles(el){
+            const r = el.getBoundingClientRect();
+            for(let i=0;i<8;i++){
+                const p = document.createElement('div'); p.innerText='❤️';
+                p.style.cssText = `position:fixed;left:${r.left+r.width/2}px;top:${r.top+r.height/2}px;font-size:1.2rem;pointer-events:none;transition:all 0.8s;z-index:100;`;
+                document.body.appendChild(p);
+                setTimeout(()=>{
+                    const a = (Math.PI*2*i)/8; const d = 50+Math.random()*50;
+                    p.style.transform = `translate(${Math.cos(a)*d}px, ${Math.sin(a)*d}px) scale(0)`; p.style.opacity = 0;
+                },10); setTimeout(()=>p.remove(),800);
+            }
+        }
+
+        document.getElementById('open-btn').addEventListener('click', function(){
+            intro.classList.add('fade-out');
+            setTimeout(() => { modal.classList.add('active'); showNote(0); confetti(); }, 500);
+        });
+
+        function showNote(idx) {
+            if(idx < 0 || idx >= loveNotes.length) return;
+            currentNoteIndex = idx;
+            const note = loveNotes[idx];
+            mTitle.innerText = note.title;
+            mText.innerHTML = ''; secretBox.style.display = 'none';
+            feed.innerText = ''; input.value = '';
+
+            if(note.img) { mImgBox.style.display = 'flex'; mImg.src = note.img; }
+            else { mImgBox.style.display = 'none'; }
+
+            prevBtn.style.visibility = idx === 0 ? 'hidden' : 'visible';
+            
+            if(note.isSecret) {
+                nextBtn.style.display = 'none';
+                secretBox.style.display = 'flex';
+                typeWriter(note.text, mText, true);
+            } else {
+                nextBtn.style.display = 'block'; nextBtn.innerText = 'Next';
+                typeWriter(note.text, mText);
+            }
+        }
+
+        function typeWriter(txt, el, isSec=false) {
+            isTyping = true; nextBtn.disabled = true; prevBtn.disabled = true; unlockBtn.disabled = true;
+            let i=0;
+            function type(){
+                if(i<txt.length){ el.innerHTML+=txt.charAt(i)==='\n'?'<br>':txt.charAt(i); i++; setTimeout(type, 30); }
+                else{ isTyping = false; nextBtn.disabled=false; prevBtn.disabled=false; if(isSec) unlockBtn.disabled=false; }
+            }
+            type();
+        }
+
+        nextBtn.onclick = () => { if(!isTyping && currentNoteIndex < loveNotes.length-1) showNote(currentNoteIndex+1); };
+        prevBtn.onclick = () => { if(!isTyping) showNote(currentNoteIndex-1); };
+
+        // Password Logic & Gallery Mode
+        let galleryInterval;
+        unlockBtn.onclick = () => {
+            if(input.value.toLowerCase().trim() === 'i love u mica') {
+                // SUCCESS
+                secretBox.style.display = 'none';
+                modal.classList.add('gallery-mode'); // Hide text elements
+                mTitle.innerText = "I Love You, Mica ❤️";
+                mImgBox.style.display = 'flex';
+                confetti();
+                startGallerySlideshow();
+                
+                prevBtn.style.visibility = 'visible'; prevBtn.innerText = "Exit"; prevBtn.onclick = () => location.reload();
+            } else {
+                feed.className = 'feedback-msg feedback-error';
+                feed.innerText = "Salah wkwk! Tanya dia dong..."; 
+                input.style.borderColor='red'; setTimeout(()=>input.style.borderColor='var(--primary-pink)', 500);
+            }
+        };
+
+        function startGallerySlideshow() {
+            let gIdx = 0;
+            // Cycle through all precious moments
+            galleryInterval = setInterval(() => {
+                mImg.style.opacity = 0; // Fade out
+                setTimeout(() => {
+                    mImg.src = galleryImages[gIdx];
+                    mImg.onload = () => { mImg.style.opacity = 1; mImg.style.transition = 'opacity 1s ease'; };
+                    gIdx = (gIdx + 1) % galleryImages.length;
+                }, 500);
+            }, 3000);
+        }
+
+        function confetti(){
+            const c = ['#ff0a54', '#ff477e', '#ff7096', '#ff85a1', '#fbb1bd'];
+            for(let i=0;i<100;i++){
+                const d = document.createElement('div');
+                d.style.cssText = `position:fixed;z-index:1000;left:50%;top:50%;width:${Math.random()*10+5}px;height:${Math.random()*10+5}px;background:${c[Math.floor(Math.random()*c.length)]};`;
+                document.body.appendChild(d);
+                const a = Math.random()*Math.PI*2, v = 2+Math.random()*5, x=0, y=0, op=1;
+                const anim = setInterval(()=>{
+                    x+=Math.cos(a)*v; y+=Math.sin(a)*v+2; op-=0.02;
+                    d.style.transform=`translate(${x}px,${y}px) rotate(${Math.random()*360}deg)`; d.style.opacity=op;
+                    if(op<=0){ clearInterval(anim); d.remove(); }
+                },16);
+            }
+        }
+    </script>
+</body>
+</html>
